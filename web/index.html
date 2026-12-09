@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketDSA | Live Stock Trading &amp; Quantitative Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- FULL-SCREEN LOGIN / REGISTRATION GATE (SHOWN FIRST ON STARTUP)         -->
+  <!-- ====================================================================== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg-glow"></div>
+    <div class="auth-shell">
+      <!-- Left Info Panel -->
+      <div class="auth-hero">
+        <div class="nav-brand" style="margin-bottom: 1.5rem;">
+          <div class="brand-logo-mark" style="width:44px; height:44px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" style="font-size:1.5rem;">Market<span>DSA</span></div>
+            <div class="brand-sub">Live Stock Market &amp; Quantitative Trading Platform</div>
+          </div>
+        </div>
+
+        <h1 class="auth-hero-title">Smart Stock Trading &amp; Real-Time Market Analysis</h1>
+        <p class="auth-hero-desc">
+          Sign in to access your role-tailored workspace backed by persistent MySQL database storage and salted PBKDF2-HMAC-SHA256 authentication.
+        </p>
+
+        <div class="auth-role-cards">
+          <div class="role-preview-card">
+            <div class="role-preview-badge customer">CUSTOMER PORTAL</div>
+            <h4>Trade &amp; Analyze Stocks</h4>
+            <p>Track live market quotes, manage your personal stock portfolio &amp; $100,000 virtual wallet, place orders, and analyze price trends.</p>
+          </div>
+          <div class="role-preview-card">
+            <div class="role-preview-badge admin">ADMIN CONSOLE</div>
+            <h4>System Maintenance &amp; DSA Lab</h4>
+            <p>Manage registered users, stock catalog &amp; audit logs, and inspect live Data Structures &amp; Algorithms (Linked Lists, Queues, Stacks, BST, Graphs, Benchmarks &amp; Greedy).</p>
+          </div>
+        </div>
+
+        <div class="auth-db-strip">
+          <span class="status-dot live-pulse" id="login-db-dot"></span>
+          <span id="login-db-status-text">MySQL Database: <strong id="login-db-name">marketdsa_db</strong></span>
+        </div>
+      </div>
+
+      <!-- Right Card: Login / Register Credentials -->
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <h2 id="auth-screen-title">Sign In to MarketDSA</h2>
+          <p id="auth-screen-sub">Enter your credentials to launch your workspace.</p>
+        </div>
+
+        <div class="tab-toggle">
+          <button type="button" class="toggle-btn active" id="btn-toggle-login">Sign In</button>
+          <button type="button" class="toggle-btn" id="btn-toggle-reg">Register Customer</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div id="register-extra-fields" style="display: none;">
+            <div class="form-group">
+              <label for="auth-fullname">Full Name <span style="color:var(--bear-red);">*</span></label>
+              <input type="text" id="auth-fullname" maxlength="80" placeholder="e.g. Anjelo Johns">
+            </div>
+            <div class="form-group">
+              <label for="auth-email">Email Address <span style="color:var(--bear-red);">*</span></label>
+              <input type="email" id="auth-email" maxlength="160" placeholder="e.g. anjelo@example.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="auth-username">Username <span style="color:var(--bear-red);">*</span></label>
+            <input type="text" id="auth-username" required minlength="3" maxlength="32" autocomplete="username" placeholder="3-32 chars (letters, numbers, _ . -)">
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password <span style="color:var(--bear-red);">*</span></label>
+            <input type="password" id="auth-password" required minlength="6" maxlength="64" autocomplete="current-password" placeholder="Min 6 chars (include a letter &amp; number)">
+          </div>
+
+          <div id="register-confirm-wrap" class="form-group" style="display: none;">
+            <label for="auth-confirm-password">Confirm Password <span style="color:var(--bear-red);">*</span></label>
+            <input type="password" id="auth-confirm-password" maxlength="64" autocomplete="new-password" placeholder="Re-enter your password">
+          </div>
+
+          <div id="auth-error-msg" class="error-msg"></div>
+
+          <button type="submit" class="btn btn-primary full-width auth-submit-btn" id="btn-auth-submit">
+            Sign In to Workspace
+          </button>
+        </form>
+
+        <div class="auth-hint-box">
+          <div><strong>New customer?</strong> Click <em>Register Customer</em> to create an account with a <strong>$100,000</strong> trading wallet.</div>
+          <div style="margin-top:0.35rem; color:var(--text-muted);">Admin accounts sign in with their administrator credentials (default: <code>admin</code> / <code>admin123</code>).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN AUTHENTICATED APPLICATION SHELL (HIDDEN UNTIL SIGNED IN)          -->
+  <!-- ====================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Header / Navigation Bar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-logo-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Market<span>DSA</span></div>
+          <div class="brand-sub" id="navbar-subtitle">Live Stock Market &amp; Analysis</div>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <div class="market-status-pill">
+          <span class="status-dot live-pulse"></span>
+          <span class="market-time-lbl" id="market-status-text">MARKET LIVE</span>
+          <span class="badge badge-sim" id="market-mode-badge">SIMULATED FEED</span>
+        </div>
+
+        <!-- Customer-Only Cash Balance Pill -->
+        <div class="cash-balance-pill role-user-only" id="header-cash-pill" title="Available Virtual Cash Balance">
+          <span class="cash-lbl">CASH:</span>
+          <span class="cash-val" id="header-cash-val">$100,000.00</span>
+        </div>
+
+        <!-- Admin-Only Feed Maintenance Controls -->
+        <div class="admin-feed-controls role-admin-only">
+          <div class="control-divider"></div>
+          <button class="btn btn-primary btn-sm" id="btn-tick" title="Trigger Next Market Price Tick">
+            ⚡ Tick Market
+          </button>
+          <div class="auto-tick-box">
+            <span class="auto-label">Feed:</span>
+            <select id="auto-tick-select">
+              <option value="0">Paused</option>
+              <option value="5">5.0s</option>
+              <option value="3" selected>3.0s</option>
+              <option value="1.5">1.5s (Fast)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-divider"></div>
+
+        <div class="user-profile-badge">
+          <div class="avatar-ring" id="user-avatar-ring">
+            <span id="user-avatar-initials">US</span>
+          </div>
+          <div class="user-meta">
+            <span class="user-name" id="username-label">user</span>
+            <span class="user-tier" id="user-role-badge">CUSTOMER</span>
+          </div>
+        </div>
+
+        <button class="btn btn-danger btn-sm" id="btn-logout" title="Sign Out">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Live Market Ticker Ribbon -->
+    <div class="ticker-tape">
+      <div class="tape-track" id="live-ticker-track">
+        <div class="tape-item"><span class="sym">MARKETDSA</span> <span class="val">Connecting live quotes...</span></div>
+      </div>
+    </div>
+
+    <!-- Role-Based Navigation Tabs -->
+    <nav class="nav-tabs-bar">
+      <!-- CUSTOMER TABS (Groww-Style Stock Trading & Charts Only) -->
+      <div class="nav-tabs-inner role-user-only" id="customer-nav-tabs">
+        <button class="tab-btn active" data-tab="tab-customer-market">
+          <span class="tab-icon">📈</span>
+          <span>Explore Stocks</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-customer-portfolio">
+          <span class="tab-icon">💼</span>
+          <span>Holdings &amp; Orders</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-customer-analysis">
+          <span class="tab-icon">📊</span>
+          <span>Charts &amp; Insights</span>
+        </button>
+      </div>
+
+      <!-- ADMIN TABS (System Maintenance + Syllabus Phases 1–4) -->
+      <div class="nav-tabs-inner role-admin-only" id="admin-nav-tabs">
+        <button class="tab-btn active" data-tab="tab-admin-dashboard">
+          <span class="tab-icon">🛡️</span>
+          <span>Admin &amp; Users DB</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-admin-linear">
+          <span class="tab-icon">🔗</span>
+          <span>Phase 1: Linear DSA</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-admin-trees">
+          <span class="tab-icon">🌐</span>
+          <span>Phase 2: Trees &amp; Graph</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-admin-benchmarks">
+          <span class="tab-icon">⚡</span>
+          <span>Phase 3: Search &amp; Sort</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-admin-greedy">
+          <span class="tab-icon">🎯</span>
+          <span>Phase 4: Greedy &amp; Tests</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="container">
+
+      <!-- ================================================================== -->
+      <!-- CUSTOMER TAB 1: MARKET WATCH                                       -->
+      <!-- ================================================================== -->
+      <section id="tab-customer-market" class="tab-content role-user-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">EXPLORE LIVE STOCKS</div>
+            <h1 class="view-title">Stocks &amp; Market Watch</h1>
+            <p class="view-desc">Discover live prices, top gainers &amp; losers, and buy or sell shares instantly with your trading wallet.</p>
+          </div>
+
+          <div class="screener-controls">
+            <div class="control-field">
+              <input type="text" id="cust-market-search" class="clean-input" placeholder="Search ticker or company...">
+            </div>
+            <div class="control-field">
+              <span class="field-label">Sector:</span>
+              <select id="cust-market-sector">
+                <option value="ALL">All Sectors</option>
+                <option value="Tech">Tech</option>
+                <option value="Finance">Finance</option>
+                <option value="Energy">Energy</option>
+                <option value="Auto">Auto</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Consumer">Consumer</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <span class="field-label">Sort:</span>
+              <select id="cust-market-sort">
+                <option value="change">Top Movers (% Change)</option>
+                <option value="price">Price (High to Low)</option>
+                <option value="symbol">Ticker (A - Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Groww-style Top Gainers / Top Losers Quick Strip -->
+        <div class="movers-strip" id="cust-movers-strip"></div>
+
+        <div class="stock-grid" id="cust-stock-cards"></div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CUSTOMER TAB 2: MY PORTFOLIO & ORDERS                              -->
+      <!-- ================================================================== -->
+      <section id="tab-customer-portfolio" class="tab-content role-user-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">PERSONAL TRADING ACCOUNT</div>
+            <h1 class="view-title">My Portfolio &amp; Orders</h1>
+            <p class="view-desc">Manage your stock holdings, place instant or queued market orders, and review your full trade history.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">AVAILABLE CASH</div>
+            <div class="kpi-value" id="cust-stat-cash">$0.00</div>
+            <div class="kpi-sub">Buying Power</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PORTFOLIO VALUE</div>
+            <div class="kpi-value" id="cust-stat-current">$0.00</div>
+            <div class="kpi-sub">Current Market Value</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL INVESTED</div>
+            <div class="kpi-value" id="cust-stat-invested">$0.00</div>
+            <div class="kpi-sub">Cost Basis</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">UNREALIZED P&amp;L</div>
+            <div class="kpi-value" id="cust-stat-pl">$0.00</div>
+            <div class="kpi-sub" id="cust-stat-pl-pct">0.00% Return</div>
+          </div>
+        </div>
+
+        <div class="trade-workspace-grid">
+          <!-- Holdings Card -->
+          <div class="card full-width">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">My Active Holdings</h2>
+                <span class="card-subtitle">Real-time valuation synced with your account</span>
+              </div>
+              <span class="badge badge-live" id="cust-positions-badge">0 Stocks Held</span>
+            </div>
+
+            <div class="card-body">
+              <form id="cust-trade-form" class="quick-order-bar">
+                <span class="form-title-tag">Trade Stock:</span>
+                <div class="field-item">
+                  <label>Stock</label>
+                  <select id="cust-trade-symbol" required></select>
+                </div>
+                <div class="field-item">
+                  <label>Action</label>
+                  <select id="cust-trade-side">
+                    <option value="BUY">BUY</option>
+                    <option value="SELL">SELL</option>
+                  </select>
+                </div>
+                <div class="field-item">
+                  <label>Shares</label>
+                  <input type="number" id="cust-trade-qty" min="1" max="50000" value="5" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" id="btn-cust-instant-trade">Execute Trade Now</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-cust-queue-order">Save to Pending Orders</button>
+              </form>
+
+              <div id="cust-trade-msg" class="notification-pill"></div>
+
+              <div class="table-container" style="margin-top: 1rem;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Stock</th>
+                      <th>Sector</th>
+                      <th class="text-right">Shares</th>
+                      <th class="text-right">Avg Buy Price</th>
+                      <th class="text-right">Market Price</th>
+                      <th class="text-right">Market Value</th>
+                      <th class="text-right">Unrealized P&amp;L</th>
+                      <th class="text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-holdings-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pending Orders Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending Orders</h2>
+                <span class="card-subtitle">Orders waiting for execution</span>
+              </div>
+              <button type="button" class="btn btn-accent btn-sm" id="btn-cust-exec-next">⚡ Execute Next Order</button>
+            </div>
+            <div class="card-body">
+              <div class="table-container" style="max-height: 290px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order #</th>
+                      <th>Side</th>
+                      <th>Stock</th>
+                      <th class="text-right">Qty</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-pending-orders-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Executed Trade History Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Trade History</h2>
+                <span class="card-subtitle">Saved permanently to your account</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-container" style="max-height: 290px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Side</th>
+                      <th>Stock</th>
+                      <th class="text-right">Qty</th>
+                      <th class="text-right">Price</th>
+                      <th class="text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-history-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CUSTOMER TAB 3: CHARTS & INSIGHTS (GROWW-STYLE, ZERO DSA JARGON)   -->
+      <!-- ================================================================== -->
+      <section id="tab-customer-analysis" class="tab-content role-user-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">CHARTS &amp; TRADING INSIGHTS</div>
+            <h1 class="view-title">Stock Charts &amp; Opportunity Insights</h1>
+            <p class="view-desc">Inspect live price trends, period high/low metrics, and buy or sell directly from the chart.</p>
+          </div>
+          <div class="strategy-selector-wrap">
+            <span class="field-label">Stock:</span>
+            <select id="cust-analysis-symbol"></select>
+            <button class="btn btn-secondary btn-sm" id="btn-cust-refresh-analysis">Refresh</button>
+            <button class="btn btn-primary btn-sm" id="btn-cust-chart-buy">+ Buy Stock</button>
+            <button class="btn btn-danger btn-sm" id="btn-cust-chart-sell">Sell Stock</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">CURRENT PRICE</div>
+            <div class="kpi-value" id="an-cur-price">$0.00</div>
+            <div class="kpi-sub" id="an-sector-lbl">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">PERIOD HIGH / LOW</div>
+            <div class="kpi-value" id="an-high-low" style="font-size:1.25rem;">$0 / $0</div>
+            <div class="kpi-sub" id="an-avg-price">Average: $0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">SWING OPPORTUNITY</div>
+            <div class="kpi-value" id="an-swing-profit" style="color:var(--bull-green);">+$0.00</div>
+            <div class="kpi-sub">Potential Per Share</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">BUY / SELL WINDOWS</div>
+            <div class="kpi-value" id="an-signals-count">0</div>
+            <div class="kpi-sub">Detected Trend Reversals</div>
+          </div>
+        </div>
+
+        <div class="strategy-workspace-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="cust-chart-title">Price Action &amp; Opportunity Chart</h2>
+                <span class="card-subtitle">Historical price trend with highlighted Buy &amp; Sell zones</span>
+              </div>
+              <div class="chart-legend-row">
+                <span class="legend-pill buy">▲ BUY ZONE</span>
+                <span class="legend-pill sell">▼ SELL ZONE</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="canvas-chart-wrap">
+                <canvas id="cust-analysis-canvas" width="800" height="340"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Detected Opportunity Signals</h2>
+                <span class="card-subtitle">Best historical entry and exit intervals</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-container" style="max-height: 310px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Buy Point</th>
+                      <th class="text-right">Entry ($)</th>
+                      <th>Sell Point</th>
+                      <th class="text-right">Exit ($)</th>
+                      <th class="text-right">Gain</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cust-signals-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- ADMIN TAB 1: SYSTEM MAINTENANCE, MYSQL USERS & STOCK CATALOG       -->
+      <!-- ================================================================== -->
+      <section id="tab-admin-dashboard" class="tab-content role-admin-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">ADMINISTRATOR CONTROL CENTER</div>
+            <h1 class="view-title">System Maintenance &amp; MySQL Database</h1>
+            <p class="view-desc">Manage customer &amp; admin accounts, maintain listed market stocks, and audit all platform activity stored in MySQL.</p>
+          </div>
+          <div class="dsa-tag-pill">
+            <span>MySQL DB:</span> <strong id="admin-db-label">marketdsa_db</strong>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">REGISTERED USERS</div>
+            <div class="kpi-value" id="adm-kpi-users">0</div>
+            <div class="kpi-sub" id="adm-kpi-users-sub">0 Customers · 0 Admins</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">LISTED STOCKS</div>
+            <div class="kpi-value" id="adm-kpi-stocks">0</div>
+            <div class="kpi-sub">Synced with BST &amp; Graph</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">EXECUTED TRADES</div>
+            <div class="kpi-value" id="adm-kpi-trades">0</div>
+            <div class="kpi-sub" id="adm-kpi-pending">0 Pending in Queue</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">TOTAL TRADE VOLUME</div>
+            <div class="kpi-value" id="adm-kpi-volume" style="color:var(--bull-green);">$0.00</div>
+            <div class="kpi-sub">Cumulative MySQL Ledger</div>
+          </div>
+        </div>
+
+        <!-- User Accounts Management Card -->
+        <div class="card full-width" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">User Accounts Database (MySQL <code>users</code> table)</h2>
+              <span class="card-subtitle">Create accounts, change roles, adjust cash balances, enable/disable access, or inspect portfolios</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-adm-refresh-users">↻ Refresh Users</button>
+          </div>
+
+          <div class="card-body">
+            <form id="adm-create-user-form" class="quick-order-bar">
+              <span class="form-title-tag">+ Create Account:</span>
+              <div class="field-item">
+                <label>Username</label>
+                <input type="text" id="adm-new-username" placeholder="username" required style="width:125px;">
+              </div>
+              <div class="field-item">
+                <label>Full Name</label>
+                <input type="text" id="adm-new-fullname" placeholder="Full Name" style="width:140px;">
+              </div>
+              <div class="field-item">
+                <label>Email</label>
+                <input type="email" id="adm-new-email" placeholder="user@mail.com" style="width:155px;">
+              </div>
+              <div class="field-item">
+                <label>Password</label>
+                <input type="password" id="adm-new-password" placeholder="Min 6 chars" required style="width:120px;">
+              </div>
+              <div class="field-item">
+                <label>Role</label>
+                <select id="adm-new-role">
+                  <option value="user">Customer (user)</option>
+                  <option value="admin">Admin (admin)</option>
+                </select>
+              </div>
+              <div class="field-item">
+                <label>Cash ($)</label>
+                <input type="number" id="adm-new-balance" value="100000" min="0" step="100" style="width:110px;">
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Add User</button>
+            </form>
+            <div id="adm-user-msg" class="notification-pill"></div>
+
+            <div class="table-container" style="margin-top:1rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-right">Cash Balance</th>
+                    <th class="text-right">Holdings Val</th>
+                    <th class="text-right">Trades</th>
+                    <th>Last Login</th>
+                    <th class="text-center">Maintenance</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-users-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="trade-workspace-grid">
+          <!-- Stock Catalog Maintenance Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Market Stock Catalog (MySQL <code>stocks</code>)</h2>
+                <span class="card-subtitle">Add, update, or delist stocks (auto-rebuilds BST &amp; Sector Graph)</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="adm-stock-form" class="quick-order-bar">
+                <div class="field-item">
+                  <label>Symbol</label>
+                  <input type="text" id="adm-stk-sym" placeholder="META" required style="width:80px; text-transform:uppercase;">
+                </div>
+                <div class="field-item">
+                  <label>Company</label>
+                  <input type="text" id="adm-stk-name" placeholder="Meta Platforms" required style="width:140px;">
+                </div>
+                <div class="field-item">
+                  <label>Sector</label>
+                  <select id="adm-stk-sector">
+                    <option value="Tech">Tech</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Energy">Energy</option>
+                    <option value="Auto">Auto</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Consumer">Consumer</option>
+                  </select>
+                </div>
+                <div class="field-item">
+                  <label>Price ($)</label>
+                  <input type="number" id="adm-stk-price" step="0.01" min="1" placeholder="520.00" required style="width:95px;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Stock</button>
+              </form>
+              <div id="adm-stock-msg" class="notification-pill"></div>
+
+              <div class="table-container" style="max-height: 310px; overflow-y: auto; margin-top: 0.75rem;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Company</th>
+                      <th>Sector</th>
+                      <th class="text-right">Price</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-stocks-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit Logs Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">System Audit Log (MySQL <code>audit_logs</code>)</h2>
+                <span class="card-subtitle">Real-time log of logins, registrations, trades &amp; admin edits</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-adm-refresh-logs">↻ Refresh</button>
+            </div>
+            <div class="card-body">
+              <div class="table-container" style="max-height: 385px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>User</th>
+                      <th>Action</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- ADMIN TAB 2: LINEAR DATA STRUCTURES LAB                            -->
+      <!-- ================================================================== -->
+      <section id="tab-admin-linear" class="tab-content role-admin-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">ADMIN DSA LAB · PHASE 1</div>
+            <h1 class="view-title">Linear Data Structures Inspector</h1>
+            <p class="view-desc">Inspect live Singly Linked List memory chains, FIFO Order Matching Queues, LIFO Undo Stacks, Binary Search, and Dual-Stack Shunting-Yard evaluation.</p>
+          </div>
+          <div class="screener-controls">
+            <div class="control-field">
+              <span class="field-label">Inspect User:</span>
+              <select id="dsa-inspect-user"></select>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-dsa-refresh-linear">↻ Reload State</button>
+          </div>
+        </div>
+
+        <div class="trade-workspace-grid">
+          <!-- Singly Linked List Memory Chain + Full CRUD Card -->
+          <div class="card full-width">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Portfolio Singly Linked List (Full CRUD + RAM Node Chain)</h2>
+                <span class="card-subtitle">Phase 1: Create, Read, Update &amp; Delete nodes stored in Linked List &amp; synced to MySQL</span>
+              </div>
+              <div class="search-bar-wrap">
+                <input type="text" id="pf-search-symbol" placeholder="Search Ticker (e.g. AAPL)">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-pf-search">Binary Search O(log n)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Linked List Create Node Form -->
+              <form id="dsa-ll-create-form" class="quick-order-bar">
+                <span class="form-title-tag">Linked List CREATE:</span>
+                <div class="field-item">
+                  <label>Stock Symbol</label>
+                  <select id="dsa-ll-symbol" required></select>
+                </div>
+                <div class="field-item">
+                  <label>Quantity</label>
+                  <input type="number" id="dsa-ll-qty" min="1" max="100000" value="5" required style="width:90px;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">+ Insert Node (Buy)</button>
+              </form>
+              <div id="dsa-ll-crud-msg" class="notification-pill"></div>
+              <div id="pf-search-result" class="search-feedback-card"></div>
+
+              <div class="memory-chain-section">
+                <div class="chain-header">
+                  <span class="chain-title">RAM Node Memory Chain (<span id="dsa-ll-owner">selected user</span>):</span>
+                  <span class="chain-note" id="dsa-ll-meta">0 Nodes allocated</span>
+                </div>
+                <div class="chain-track">
+                  <div class="node-terminal start">HEAD</div>
+                  <div class="chain-nodes-row" id="ll-nodes-container"></div>
+                  <div class="node-terminal end">NULL</div>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Node #</th>
+                      <th>Ticker</th>
+                      <th>Sector</th>
+                      <th class="text-right">Qty</th>
+                      <th class="text-right">Avg Buy</th>
+                      <th class="text-right">Live Price</th>
+                      <th class="text-right">Unrealized P&amp;L</th>
+                      <th class="text-center">CRUD Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dsa-ll-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- FIFO Queue Inspector -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">FIFO Order Matching Queue</h2>
+                <span class="card-subtitle">First-In, First-Out Linked List Queue</span>
+              </div>
+              <span class="badge" id="order-count-badge">0 Pending</span>
+            </div>
+            <div class="card-body">
+              <div class="order-actions-bar" style="margin-bottom: 1rem;">
+                <button type="button" id="btn-execute-order" class="btn btn-accent btn-sm">⚡ Dequeue &amp; Execute Front Order</button>
+              </div>
+              <div class="queue-container">
+                <div class="queue-lane-label">
+                  <span>QUEUE HEAD (FIRST OUT)</span>
+                  <span>QUEUE TAIL (LAST IN)</span>
+                </div>
+                <div class="queue-visual-wrapper" id="queue-visual">
+                  <div class="queue-empty-msg">No pending orders in user's FIFO queue.</div>
+                </div>
+              </div>
+              <div id="order-exec-msg" class="notification-pill"></div>
+            </div>
+          </div>
+
+          <!-- LIFO Undo Stack + Shunting-Yard Dual Stack -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">LIFO Audit Stack &amp; Shunting-Yard Engine</h2>
+                <span class="card-subtitle">Last-In, First-Out Rollback Stack &amp; Operator/Value Dual Stacks</span>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btn-undo">Pop &amp; Rollback Top</button>
+            </div>
+            <div class="card-body">
+              <div class="stack-section">
+                <div class="stack-label">LIFO Audit Stack (Selected User):</div>
+                <div class="stack-visual-wrapper" id="undo-stack-visual">
+                  <div class="stack-slot stack-bottom">Stack Base (Empty)</div>
+                </div>
+                <div id="undo-msg" class="notification-pill"></div>
+              </div>
+
+              <hr class="card-divider">
+
+              <div>
+                <h3 class="subcard-title">Shunting-Yard Dual-Stack Formula Evaluator</h3>
+                <p class="subcard-desc">Evaluates infix expressions using Operator Stack &amp; Value Stack against live prices.</p>
+                <div class="formula-input-row">
+                  <input type="text" id="calc-expr" value="(AAPL + MSFT) / 2" placeholder="e.g. (AAPL + MSFT) / 2">
+                  <button class="btn btn-primary btn-sm" id="btn-eval-expr">Evaluate</button>
+                </div>
+                <div class="formula-chips">
+                  <span class="chip-label">Presets:</span>
+                  <button type="button" class="btn-tag admin-calc-chip" data-expr="(AAPL + MSFT) / 2">(AAPL + MSFT)/2</button>
+                  <button type="button" class="btn-tag admin-calc-chip" data-expr="NVDA * 2 - GOOGL">NVDA*2 - GOOGL</button>
+                  <button type="button" class="btn-tag admin-calc-chip" data-expr="TSLA - F * 15">TSLA - F*15</button>
+                </div>
+                <div id="calc-result" class="calc-output-box"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- ADMIN TAB 3: PHASE 2 - BINARY TREE, BST & SECTOR GRAPH             -->
+      <!-- ================================================================== -->
+      <section id="tab-admin-trees" class="tab-content role-admin-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">ADMIN DSA LAB · PHASE 2</div>
+            <h1 class="view-title">Binary Tree, BST &amp; Sector Graph</h1>
+            <p class="view-desc">Level-order Binary Tree storage, ordered Binary Search Tree (BST) with In/Pre/Post-order traversals &amp; O(log n) lookup, and Sector Graph with Adjacency List + BFS/DFS.</p>
+          </div>
+          <div class="dsa-tag-pill">
+            <span>Phase 2:</span> Binary Tree · BST · In/Pre/Post-Order · Graph BFS/DFS
+          </div>
+        </div>
+
+        <div class="phase2-grid">
+          <!-- Binary Tree & BST Directory Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="tree-view-title">Binary Search Tree (BST) Index</h2>
+                <span class="card-subtitle" id="tree-view-sub">Ordered by symbol for O(log n) lookup · Toggle Binary Tree vs BST</span>
+              </div>
+              <div class="tree-search-wrap">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-tree-mode">Show Plain Binary Tree</button>
+                <input type="text" id="bst-search-input" placeholder="Ticker (e.g. NVDA)" style="width:125px;">
+                <button class="btn btn-primary btn-sm" id="btn-bst-search">Lookup</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="bst-search-info" class="search-feedback-card"></div>
+              <div class="svg-canvas-container">
+                <svg id="bst-svg" width="100%" height="320"></svg>
+              </div>
+              <div class="traversal-display-panel">
+                <div class="traversal-row">
+                  <span class="traversal-title">Root Node:</span>
+                  <span class="traversal-values" id="bst-root-key">--</span>
+                </div>
+                <div class="traversal-row">
+                  <span class="traversal-title">In-Order Traversal:</span>
+                  <span class="traversal-values" id="bst-inorder">Loading...</span>
+                </div>
+                <div class="traversal-row">
+                  <span class="traversal-title">Pre-Order Traversal:</span>
+                  <span class="traversal-values" id="bst-preorder">Loading...</span>
+                </div>
+                <div class="traversal-row">
+                  <span class="traversal-title">Post-Order Traversal:</span>
+                  <span class="traversal-values" id="bst-postorder">Loading...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sector Relationship Graph Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Sector Relationship Graph</h2>
+                <span class="card-subtitle">Undirected Adjacency List Graph · BFS (Queue) &amp; DFS (Stack)</span>
+              </div>
+              <div class="graph-actions-wrap">
+                <select id="graph-start-node"></select>
+                <button class="btn btn-primary btn-sm" id="btn-run-bfs">BFS</button>
+                <button class="btn btn-secondary btn-sm" id="btn-run-dfs">DFS</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="graph-traversal-info" class="search-feedback-card" style="display:block;">Select a start stock vertex and run BFS (Queue) or DFS (Stack) traversal.</div>
+              <div class="svg-canvas-container">
+                <svg id="graph-svg" width="100%" height="320"></svg>
+              </div>
+              <div class="sector-legend-bar">
+                <div class="legend-chip"><span class="chip-color tech"></span> Tech</div>
+                <div class="legend-chip"><span class="chip-color finance"></span> Finance</div>
+                <div class="legend-chip"><span class="chip-color energy"></span> Energy</div>
+                <div class="legend-chip"><span class="chip-color auto"></span> Auto</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graph Adjacency List Representation Card -->
+          <div class="card full-width">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Graph Representation (Adjacency List)</h2>
+                <span class="card-subtitle">Each stock vertex stores direct peer links within its sector plus inter-sector bridges</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-container" style="max-height: 240px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Vertex (Stock)</th>
+                      <th>Connected Neighbor Vertices (Adjacency List)</th>
+                      <th class="text-right">Degree</th>
+                    </tr>
+                  </thead>
+                  <tbody id="graph-adj-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- ADMIN TAB 4: PHASE 3 - SEARCHING & SORTING OPERATIONS              -->
+      <!-- ================================================================== -->
+      <section id="tab-admin-benchmarks" class="tab-content role-admin-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">ADMIN DSA LAB · PHASE 3</div>
+            <h1 class="view-title">Searching &amp; Sorting Operations</h1>
+            <p class="view-desc">Linear vs. Binary Search on live stocks, Merge / Quick / Insertion Sort comparison, and live workflow sorting.</p>
+          </div>
+          <div class="benchmark-ctrl-group">
+            <span class="field-label">Dataset Size (N):</span>
+            <select id="benchmark-n">
+              <option value="500">500 Elements</option>
+              <option value="1000">1,000 Elements</option>
+              <option value="2000" selected>2,000 Elements</option>
+              <option value="5000">5,000 Elements</option>
+            </select>
+            <button class="btn btn-accent btn-sm" id="btn-run-benchmark">⚡ Run Performance Comparison</button>
+          </div>
+        </div>
+
+        <!-- Live Stock Search Comparison (Workflow Integration) -->
+        <div class="card full-width" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Workflow Search: Linear Search O(n) vs Binary Search O(log n)</h2>
+              <span class="card-subtitle">Search any listed stock ticker on the sorted market array and compare step-by-step comparisons</span>
+            </div>
+            <div class="search-bar-wrap">
+              <input type="text" id="p3-search-symbol" placeholder="Ticker (e.g. TSLA)" value="TSLA">
+              <button class="btn btn-primary btn-sm" id="btn-p3-compare-search">Compare Searches</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="p3-search-compare-box" class="search-feedback-card" style="display:block;">
+              Enter a stock ticker and click <strong>Compare Searches</strong> to trace Linear Search vs Binary Search step-by-step.
+            </div>
+          </div>
+        </div>
+
+        <div class="benchmark-grid">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-name">Insertion Sort</span>
+              <span class="complexity-badge high">O(n²) Average</span>
+            </div>
+            <div class="metric-big-val" id="bench-insertion-time">-- ms</div>
+            <div class="metric-desc">Iterative shifting. Exhibits quadratic latency spikes on larger datasets.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-name">Merge Sort</span>
+              <span class="complexity-badge optimal">O(n log n) Guaranteed</span>
+            </div>
+            <div class="metric-big-val highlight-green" id="bench-merge-time">-- ms</div>
+            <div class="metric-desc">Divide-and-conquer stable sort with deterministic worst-case guarantees.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-name">Quick Sort</span>
+              <span class="complexity-badge optimal">O(n log n) Expected</span>
+            </div>
+            <div class="metric-big-val highlight-blue" id="bench-quick-time">-- ms</div>
+            <div class="metric-desc">Pivot partitioning delivering high cache locality on randomized arrays.</div>
+          </div>
+        </div>
+
+        <div class="card full-width" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Search Latency Benchmark: Linear Scan vs Binary Search</h2>
+              <span class="card-subtitle">Worst-case timing comparison on N sorted elements</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="search-comparison-row">
+              <div class="search-comp-card">
+                <div class="comp-badge">SEQUENTIAL</div>
+                <h3>Linear Scan · O(n)</h3>
+                <p>Scans every element from index 0 to N - 1.</p>
+                <div class="comp-stat-val" id="bench-linear-time">-- ms</div>
+              </div>
+              <div class="vs-divider-pill">VS</div>
+              <div class="search-comp-card winner">
+                <div class="comp-badge winner-badge">OPTIMAL</div>
+                <h3>Binary Search · O(log n)</h3>
+                <p>Halves the sorted search space at every comparison.</p>
+                <div class="comp-stat-val" id="bench-binary-time">-- ms</div>
+              </div>
+            </div>
+            <div id="bench-speedup-banner" class="speedup-highlight-banner">
+              Click "Run Performance Comparison" above to measure live execution speedup.
+            </div>
+          </div>
+        </div>
+
+        <!-- Workflow Integration: Sort Live Market Stocks -->
+        <div class="card full-width" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Workflow Integration: Live Market Stock Sorter</h2>
+              <span class="card-subtitle">Apply Merge Sort, Quick Sort, or Insertion Sort directly to live stock quotes</span>
+            </div>
+            <div class="screener-controls">
+              <div class="control-field">
+                <span class="field-label">Sort By:</span>
+                <select id="market-sort-by">
+                  <option value="change">Top Movers (% Change)</option>
+                  <option value="price">Share Price ($)</option>
+                  <option value="symbol">Ticker (A - Z)</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <span class="field-label">Algorithm:</span>
+                <select id="market-sort-algo">
+                  <option value="merge">Merge Sort · O(n log n)</option>
+                  <option value="quick">Quick Sort · O(n log n)</option>
+                  <option value="insertion">Insertion Sort · O(n²)</option>
+                </select>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-apply-sort">Sort Stocks</button>
+              <span id="sort-benchmark-info" class="latency-pill"></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="stock-grid" id="admin-stock-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- ADMIN TAB 5: PHASE 4 - GREEDY ALGORITHM & FINAL VERIFICATION       -->
+      <!-- ================================================================== -->
+      <section id="tab-admin-greedy" class="tab-content role-admin-only">
+        <div class="view-header">
+          <div>
+            <div class="view-badge">ADMIN DSA LAB · PHASE 4</div>
+            <h1 class="view-title">Greedy Algorithm &amp; Final Testing Suite</h1>
+            <p class="view-desc">Greedy Peak-Valley Max-Profit Stock Strategy (O(n) Time, O(1) Space) integrated into application flow + Final 4-Phase Verification Suite.</p>
+          </div>
+          <div class="strategy-selector-wrap">
+            <span class="field-label">Select Ticker:</span>
+            <select id="greedy-symbol-select"></select>
+            <button class="btn btn-primary btn-sm" id="btn-refresh-greedy">Run Greedy Strategy</button>
+          </div>
+        </div>
+
+        <div class="strategy-workspace-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="greedy-chart-title">Greedy Inflection Signals</h2>
+                <span class="card-subtitle">Local valley entries &amp; peak exits</span>
+              </div>
+              <div class="chart-legend-row">
+                <span class="legend-pill buy">▲ BUY (Valley)</span>
+                <span class="legend-pill sell">▼ SELL (Peak)</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="canvas-chart-wrap">
+                <canvas id="greedy-canvas" width="800" height="340"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Greedy Optimal Profit</h2>
+                <span class="card-subtitle">Global optimum via locally optimal choices</span>
+              </div>
+              <span class="badge badge-live" id="greedy-total-profit">Max Profit: +$0.00</span>
+            </div>
+            <div class="card-body">
+              <div class="strategy-callout">
+                <div class="callout-title">Greedy Choice Property</div>
+                <p>Buying at every local valley and selling at the next peak captures every positive price increase (P[i+1] &gt; P[i]), guaranteeing maximum profit in O(n) time and O(1) space.</p>
+              </div>
+              <div class="table-container" style="max-height: 270px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Entry</th>
+                      <th class="text-right">Buy ($)</th>
+                      <th>Exit</th>
+                      <th class="text-right">Sell ($)</th>
+                      <th class="text-right">Profit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="greedy-trades-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 4 Final Testing & Demonstration Card -->
+        <div class="card full-width" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Final Algorithm Testing &amp; Demonstration (All 4 Phases)</h2>
+              <span class="card-subtitle">Run live automated verification across Phase 1 (Linear), Phase 2 (Trees/Graph), Phase 3 (Search/Sort), and Phase 4 (Greedy)</span>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center;">
+              <span class="badge badge-sim" id="selftest-summary-badge">Not Run Yet</span>
+              <button class="btn btn-accent btn-sm" id="btn-run-selftest">✅ Run All 4 Phases Verification</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Phase</th>
+                    <th>Algorithm / Structure Tested</th>
+                    <th>Result Details</th>
+                    <th class="text-right">Time</th>
+                    <th class="text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="selftest-results-body">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.25rem;">Click <strong>Run All 4 Phases Verification</strong> to test every syllabus requirement live.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Terminal Status Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="status-indicator-dot"></span>
+        <span id="footer-status-text">Connected · MySQL Persistent Storage</span>
+      </div>
+      <div class="footer-right">
+        <span id="footer-role-text">MarketDSA · Role-Based Stock Platform</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Customer Quick Buy/Sell Modal -->
+  <div class="modal" id="quick-trade-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="qt-title">Buy Stock</h3>
+        <button class="modal-close" id="qt-close">&times;</button>
+      </div>
+      <form id="qt-form">
+        <input type="hidden" id="qt-symbol">
+        <div class="form-group">
+          <label>Order Type</label>
+          <select id="qt-side" class="clean-input" style="width:100%;">
+            <option value="BUY">BUY Shares</option>
+            <option value="SELL">SELL Shares</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Live Share Price</label>
+          <input type="text" id="qt-price-display" readonly>
+        </div>
+        <div class="form-group">
+          <label>Quantity (Shares)</label>
+          <input type="number" id="qt-qty" min="1" max="50000" value="5" required>
+        </div>
+        <div id="qt-est-total" style="margin-bottom:0.85rem; font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-cyan);"></div>
+        <div id="qt-error" class="error-msg"></div>
+        <button type="submit" class="btn btn-primary full-width">Confirm Trade</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

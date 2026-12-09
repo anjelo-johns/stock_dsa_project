@@ -1,0 +1,16 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local config & user credentials (auto-generated on first run)
+db_config.json
+users.json
+
+# Temporary / Office lock files / old drafts
+temp_browser/
+New folder/
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
